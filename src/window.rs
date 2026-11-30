@@ -1489,6 +1489,11 @@ impl Drop for MacWindow {
         // A delivery task queued by `report_visibility` may still run after the
         // GPUI window is gone; without a callback it has nothing to notify.
         this.visibility_callback.take();
+        // The window is closed on a later turn of the main queue. Until then `displayLayer:` can still run, and a
+        // frame callback of a window GPUI already dropped asks for a frame that no link can deliver (the window
+        // is not visible), so it damaged the view again, every time, and the main queue never reached that close
+        // or the quit behind it (https://github.com/hesong12/kiweely/issues/6932).
+        this.request_frame_callback.take();
         this.foreground_executor
             .spawn(async move {
                 unsafe {

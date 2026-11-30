@@ -20,6 +20,8 @@ stuttered. 0.1.19 pauses the link of a hidden window instead of dropping it; tha
 
 The window answers the application's focused-element question with its content view's answer (AccessKit's own `add_focus_forwarder_to_window_class`, once for the shared `GPUIWindow` class): without it macOS named the window, not the focused field, to VoiceOver and password managers (https://github.com/hesong12/kiweely/issues/6684).
 
+A window GPUI has dropped no longer keeps its frame callback while its native window waits to be closed: that callback asked for a frame no link could deliver and damaged the view again on every `displayLayer:`, which kept the main thread in the draw loop, so a quit that had closed the window never ended the app (https://github.com/hesong12/kiweely/issues/6932).
+
 No other platform, renderer, layout or core behavior is changed.
 
 Consumer failure and real-app evidence:
