@@ -2557,6 +2557,14 @@ impl PlatformWindow for MacWindow {
             )
         };
 
+        // The application's focused element is answered by the window, which (unlike the content view the adapter
+        // subclasses) does not name the focused field; forward the question to the content view, as AccessKit
+        // documents for a window whose keyboard focus is not on its content view. Once per process: the class is shared.
+        static FOCUS_FORWARDER: std::sync::Once = std::sync::Once::new();
+        FOCUS_FORWARDER.call_once(|| unsafe {
+            accesskit_macos::add_focus_forwarder_to_window_class("GPUIWindow");
+        });
+
         lock.accesskit_adapter = Some(adapter);
     }
 
