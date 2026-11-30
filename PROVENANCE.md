@@ -18,6 +18,8 @@ request had AppKit draw each scroll and animation frame through `displayLayer:`,
 synchronously with the transaction and builds a new link, so frames left the display's pacing and scrolling
 stuttered. 0.1.19 pauses the link of a hidden window instead of dropping it; that pause counts as a paused link here. Only a paused link, no link, or a request during `displayLayer:` that leaves no link attached damages it.
 
+The window answers the application's focused-element question with its content view's answer (AccessKit's own `add_focus_forwarder_to_window_class`, once for the shared `GPUIWindow` class): without it macOS named the window, not the focused field, to VoiceOver and password managers (https://github.com/hesong12/kiweely/issues/6684).
+
 No other platform, renderer, layout or core behavior is changed.
 
 Consumer failure and real-app evidence:
