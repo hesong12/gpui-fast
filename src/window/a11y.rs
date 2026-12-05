@@ -414,14 +414,29 @@ impl A11yNodeBuilder {
         self.node_info.insert(id, info);
     }
 
+    /// Whether a node with this id was already pushed this frame.
+    #[cfg(debug_assertions)]
+    pub(crate) fn has_seen(&self, id: NodeId) -> bool {
+        self.seen_ids.contains(&id)
+    }
+
     #[must_use]
     fn can_push(&mut self, id: NodeId) -> bool {
         debug_assert!(!self.ids_stack.is_empty(), "node pushed before push_root");
 
         if !self.seen_ids.insert(id) {
+            #[cfg(debug_assertions)]
+            let first = self.node_info.get(&id).map_or_else(String::new, |info| {
+                format!(
+                    " It repeats the id of the element {:?} built in view {:?} at {:?}.",
+                    info.element_id, info.view, info.source_location
+                )
+            });
+            #[cfg(not(debug_assertions))]
+            let first = "";
             debug_assert!(
                 false,
-                "Duplicate a11y node id: {id:?}. In a release build, this node would be silently discarded from the a11y tree."
+                "Duplicate a11y node id: {id:?}.{first} In a release build, this node would be silently discarded from the a11y tree."
             );
             return false;
         }
