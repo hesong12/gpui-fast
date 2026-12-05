@@ -428,7 +428,7 @@ impl A11yNodeBuilder {
             #[cfg(debug_assertions)]
             let first = self.node_info.get(&id).map_or_else(String::new, |info| {
                 format!(
-                    " It repeats the id of the element {:?} built in view {:?} at {:?}.",
+                    " It repeats the id of the element {:?} (view {:?}, built at {:?}).",
                     info.element_id, info.view, info.source_location
                 )
             });

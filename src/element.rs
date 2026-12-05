@@ -456,7 +456,8 @@ impl<E: Element> Drawable<E> {
                             });
                             self.element.write_a11y_info(&mut node);
                             window.a11y.node_bounds.insert(node_id, bounds);
-                            // Name the colliding element: the path of ids above it and where it was built.
+                            // Name the colliding element, the nearest ids first: a log line keeps only its first
+                            // characters.
                             #[cfg(debug_assertions)]
                             if window.a11y.nodes.has_seen(node_id) {
                                 let view = window
@@ -465,14 +466,14 @@ impl<E: Element> Drawable<E> {
                                     .get(&window.current_view())
                                     .copied();
                                 let path: Vec<String> =
-                                    global_id.iter().map(|id| format!("{id:?}")).collect();
+                                    global_id.iter().rev().map(|id| format!("{id:?}")).collect();
                                 let first = window.a11y.nodes.node_info.get(&node_id);
                                 panic!(
-                                    "Duplicate a11y node id: {node_id:?}. A {role:?} element at {} (view {view:?}, built at {:?}) repeats the id of the element {:?} (view {:?}, built at {:?}). In a release build, this node would be silently discarded from the a11y tree.",
-                                    path.join(" > "),
-                                    self.element.source_location(),
+                                    "Duplicate a11y node id: {node_id:?}. A {role:?} element {} repeats the id of {:?}; its ids from the nearest out: {}; view {view:?}, built at {:?}; the first built at {:?}. In a release build, this node would be silently discarded from the a11y tree.",
+                                    path.first().map_or("", String::as_str),
                                     first.and_then(|first| first.element_id.as_deref()),
-                                    first.and_then(|first| first.view),
+                                    path.join(" < "),
+                                    self.element.source_location(),
                                     first.and_then(|first| first.source_location),
                                 );
                             }
